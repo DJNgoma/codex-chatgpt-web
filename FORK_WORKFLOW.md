@@ -7,11 +7,11 @@ exists to run Codex Web GPT beside a separate local model bridge
 until upstream has them. It is not a release channel. Install upstream from
 upstream.
 
-Last updated 21 November 2026.
+Last updated 27 November 2026.
 
 ## Where the current work is
 
-**`main` is the source of the build installed locally**: upstream `v6.1.19`
+**`main` is the source of the build installed locally**: upstream `v6.2.0`
 plus the local patch set below. Work happens on `main`.
 
 Installed builds are tagged `local-build/<version>-r<n>`. A tag names the exact
@@ -21,7 +21,8 @@ which, with the hashes and the rollback bundle of each build.
 
 | Branch | Based on | Status | What it holds |
 | --- | --- | --- | --- |
-| `main` | upstream `v6.1.19` | **Current** | The installed build's source, this file and the fork banner in the README. |
+| `main` | upstream `v6.2.0` | **Current** | The installed build's source, this file and the fork banner in the README. |
+| `codex/local-provider-6.2.0` | upstream `v6.2.0` | Integrated into `main` on 27 Nov 2026 | The 6.2.0 build with local bridge compatibility. |
 | `codex/local-provider-6.1.19` | upstream `v6.1.19` | Merged into `main` on 21 Nov 2026 | The 6.1.19 port and its fixes up to the merge. |
 | `codex/local-provider-6.1.18` | upstream `v6.1.18` | Superseded | Local provider coexistence, calendar preamble, passkey storage bounds (upstream since 6.1.19). |
 | `codex/local-provider-6.1.17` | upstream `v6.1.17` | Superseded | First port of the provider and external-catalogue changes onto an upstream release tag. One snapshot commit of what was installed on 2 Nov 2026. |
@@ -47,7 +48,7 @@ upstream first: a fix that has landed upstream is dropped, not carried.
 | Accept the existing `local_model_bridge` provider when its URL is exactly `http://127.0.0.1:48111/v1` and its absolute catalogue lists visible `chatgpt-web-*` models | 6.1.8 | Not upstream, local by design |
 | Recognise an external catalogue without claiming a restart or a verified native request. Only visible rows count | 6.1.8, visible rows 21 Nov 2026 | Not upstream, local by design |
 | Updater shows new upstream versions as needing a compatibility review and refuses direct installation | 6.1.18 | Not upstream, local by design |
-| Authenticate the current-turn date/timezone preamble against its native rollout record | 6.1.18 | Open issue #1004 |
+| Authenticate the current-turn date/timezone preamble against its native rollout record | 6.1.18 | Upstream 6.2.0 also fixes #1004. The fork keeps its verifier for tagged and retained preambles and mid-turn compaction. |
 | Authenticate the preamble Codex rebuilds in a mid-turn compaction, without letting it change the turn's environment | 6.1.19 (21 Nov 2026) | Not reported yet |
 | Read large rollouts once per record, parse only records that can matter, 64 MiB record bound | 6.1.19 (21 Nov 2026) | Not reported yet |
 | Name why a turn ended: turn retirement, client disconnect, and the real reason behind "ChatGPT stopped responding" | 6.1.8, dropped 6.1.17 to 6.1.19, restored 21 Nov 2026 | Not upstream |

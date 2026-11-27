@@ -1,4 +1,49 @@
-# Codex Web GPT 6.1.19 local provider update
+# Codex Web GPT local provider builds
+
+## 6.2.0-r1 installed on 27 November 2026
+
+The macOS ARM64 build at `/Applications/Codex Web GPT.app` is based on
+upstream `v6.2.0` (`fc701f6`). It adds the GPT-6.2 Sol and Instant launcher
+routes and the three-family model picker. The runtime retains the fork's
+calendar and compaction verification, external provider support and reviewed
+update policy. The local picker fix uses the exact GPT-5.6 model name
+inside the row when ChatGPT appends a retirement notice. The standard model
+discovery job published the GPT-6.2 Sol and Instant rows alongside the
+existing Web rows.
+
+The signed bundle passed startup and verified its embedded runtime. Both
+6.1.19 and 6.2.0 reached their ready markers and timed out during the isolated
+smoke test's exit. The installed 6.1.19 launcher quit normally during the
+upgrade. The new managed runtime reports 6.2.0 and an active route. Provider
+settings match the pre-install snapshot. The main bridge remained running and
+answered its health check. Model discovery rewrote the external catalogue
+during the second swap. An authenticated inventory request and a subsequent
+discovery run both passed and confirmed 13 Web aliases in the launcher.
+
+The runtime and launcher type checks, dependency audits, relocatable runtime
+smoke, isolated provider comparison and packaged updater check passed. The
+launcher suite passed 501 tests with one skip. The runtime suite passed 1196
+tests with 115 skips. Three timing failures passed on targeted reruns. The
+remaining macOS quit-cancellation assertion reproduced on 6.1.19 with the
+same Bun version. The final picker and targeted runtime tests passed,
+including the retirement-notice regression and exact model readback.
+Live Codex turns through the main bridge returned the requested markers for
+GPT-5.6, GPT-6, GPT-6.2 Sol Instant and GPT-6.2 Sol at Medium. All diagnostic
+chats were archived.
+
+- Installed ASAR SHA-256:
+  `f49205f7681820d6e982155db3dba39b0d8781eeaef1d288781697aeb8bc909d`
+- Managed runtime CLI SHA-256:
+  `87c032b17727d81115463f66be5b8b4546bdaf6a739dfea4c6a970490d036a22`
+- Rollback bundle:
+  `~/.codex/backups/web-coexistence-6.2.0-r1-20261127T023451Z/Codex Web GPT.app`
+
+To roll back, drain and quit the idle Web launcher, restore the saved app
+bundle, reopen it and verify the 6.1.19 runtime, active route and main bridge.
+
+---
+
+## 6.1.19 historical record
 
 ## Where this lives
 
