@@ -1,6 +1,7 @@
 // Reproduction contributed by @alexalok in PR #730; explicit picker by @nofihq in #921.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
+import { chatGptModelOption } from "../src/chatgpt-ui/model-picker";
 import { chromium } from "playwright-core";
 import { ChatGptBrowserWorker } from "../src/adapters/chatgpt-web/browser-worker";
 import { CHATGPT_WEB_MODEL_ID } from "../src/adapters/chatgpt-web/model";
@@ -137,7 +138,7 @@ test.skipIf(!process.env.CHATGPT_DOM_TEST_BROWSER)("localized position punctuati
 }, 60_000);
 
 // Reconstructed from live November 23 DEV capture: Latest (6.2 Sol + 6 Pro), explicit 6 (with "6 6 <effort>" header), GPT-5.6 Sol.
-const nov23Picker = (oldLatest = false, retirementNotice = false) => `<form><div id="prompt-textarea" contenteditable="true">Draft</div>
+const nov23Picker = (oldLatest = false) => `<form><div id="prompt-textarea" contenteditable="true">Draft</div>
   <button type="button" data-composer-navigation-target="reasoning" data-selected-reasoning-effort="medium" aria-haspopup="menu" aria-controls="picker" aria-expanded="false">${oldLatest ? "6 Medium" : "6.2 Medium"}</button></form>
   <div id="picker" role="menu" hidden><div data-model-picker-view="simple">
     <div id="simple" data-active="true" aria-hidden="false">
@@ -148,7 +149,7 @@ const nov23Picker = (oldLatest = false, retirementNotice = false) => `<form><div
     <div id="advanced" aria-hidden="true" inert>
       <div role="menuitemradio" aria-checked="true" data-model-selected="true"><div data-menu-row-content><span>Latest</span></div></div>
       <div role="menuitemradio" aria-checked="false"><div data-menu-row-content><span>6</span></div></div>
-      <div role="menuitemradio" aria-checked="false"><div data-menu-row-content><span><span data-model-name>GPT-5.6 Sol</span>${retirementNotice ? "<span>Leaving on December 23</span>" : ""}</span></div></div>
+      <div role="menuitemradio" aria-checked="false"><div data-menu-row-content><span>GPT-5.6 Sol</span></div></div>
     </div>
   </div></div><script>(() => {
     const oldLatest = ${JSON.stringify(oldLatest)};
@@ -179,7 +180,7 @@ const nov23Picker = (oldLatest = false, retirementNotice = false) => `<form><div
     }
     button.onclick=()=>{menu.hidden=false;button.setAttribute('aria-expanded','true');view(false);render();};
     document.querySelector('[data-model-picker-view-toggle]').onclick=()=>view(true);
-    for(const row of advanced.children) row.onclick=()=>{selected=(row.querySelector('[data-model-name]')??row).textContent.trim();for(const other of advanced.children)other.setAttribute('aria-checked',String(other===row));view(false);render();};
+    for(const row of advanced.children) row.onclick=()=>{selected=row.textContent.trim();for(const other of advanced.children)other.setAttribute('aria-checked',String(other===row));view(false);render();};
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape'){menu.hidden=true;button.setAttribute('aria-expanded','false');button.textContent=/^[0-9]/.test(document.querySelector('#effort').textContent)?document.querySelector('#effort').textContent:document.querySelector('#model').textContent+' '+document.querySelector('#effort').textContent;}
       else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){value=Math.max(0,Math.min(4,value+(event.key==='ArrowRight'?1:-1)));render();event.preventDefault();}
@@ -214,16 +215,37 @@ test.skipIf(!process.env.CHATGPT_DOM_TEST_BROWSER)("November 23 three-family pic
   } finally { await browser.close(); }
 }, 60_000);
 
-test.skipIf(!process.env.CHATGPT_DOM_TEST_BROWSER)("GPT-5.6 selection verifies the exact model when its row has a retirement notice", async () => {
+test.skipIf(!process.env.CHATGPT_DOM_TEST_BROWSER)("the Japanese picker selects GPT-5.6 when a popover intercepts pointer input", async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHATGPT_DOM_TEST_BROWSER, headless: true });
   try {
     const page = await browser.newPage();
-    await page.setContent(nov23Picker(false, true));
+    await page.setContent(nov23Picker().replace(
+      "document.querySelector('#status').textContent=statusText;",
+      "document.querySelector('#status').textContent=statusText.replace(/, (\\d+) of (\\d+)\\./, '、$2件中$1番目。');",
+    ));
+    await page.evaluate(() => {
+      document.documentElement.lang = "ja-JP";
+      const row = document.querySelector<HTMLElement>("#advanced [role=menuitemradio]:last-child")!;
+      row.setAttribute("data-radix-collection-item", "");
+      row.tabIndex = -1;
+      row.addEventListener("keydown", event => {
+        if (event.key === "Enter") row.click();
+      });
+    });
+    await page.addStyleTag({ content: `
+      body:has(#advanced:not([inert]))::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+      }
+    ` });
     const worker = Object.create(ChatGptBrowserWorker.prototype) as any;
     const caps = { localToolsEnabled: false, solAvailable: true, extraHighAvailable: true, proAvailable: true };
-    const mode = await worker.selectModelAndEffort(page, CHATGPT_WEB_MODEL_ID, "low", caps, undefined, true, "5.6");
-    expect(mode.selection.label).toBe("5.6 Instant");
+    const mode = await worker.selectModelAndEffort(page, CHATGPT_WEB_MODEL_ID, "high", caps, undefined, false, "5.6");
+    expect(mode.selection.label).toBe("5.6 High");
     await worker.assertSelectedEffort(page, mode);
+    expect(await page.locator("#prompt-textarea").innerText()).toBe("Draft");
   } finally {
     await browser.close();
   }
@@ -242,5 +264,32 @@ test.skipIf(!process.env.CHATGPT_DOM_TEST_BROWSER)("November 23 picker fails clo
     } catch (error) { failure = error; }
     expect(String(failure)).toContain("ChatGPT model 6.2 could not be selected and verified");
     expect(await page.locator("#prompt-textarea").innerText()).toBe("Draft");
+  } finally { await browser.close(); }
+}, 30_000);
+
+test.skipIf(!process.env.CHATGPT_DOM_TEST_BROWSER)("retirement subtitles do not change the model's identity (#1013, #1023)", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHATGPT_DOM_TEST_BROWSER, headless: true });
+  try {
+    const page = await browser.newPage();
+    const worker = Object.create(ChatGptBrowserWorker.prototype);
+    const caps = { localToolsEnabled: false, solAvailable: true, proAvailable: false, extraHighAvailable: false };
+    for (const subtitle of ["Leaving on December 23", "将于 12月23日 下线", "Será descontinuado em 23 de dezembro", "Ngừng cung cấp vào 23 tháng 12"]) {
+      await page.setContent(nov23Picker().replace("<span>GPT-5.6 Sol</span>",
+        `<div><span>GPT-5.6 Sol</span><span>${subtitle}</span></div>`));
+      const selected = await worker.selectModelAndEffort(page, CHATGPT_WEB_MODEL_ID, "high", caps, undefined, false, "5.6");
+      expect(selected.selection.label).toBe("5.6 High");
+      await worker.assertSelectedEffort(page, selected);
+      expect(await page.locator("#prompt-textarea").innerText()).toBe("Draft");
+    }
+    const row = (title: string, subtitle: string, attrs = "") =>
+      `<div role="menuitemradio" ${attrs}><div data-menu-row-content><div><span>${title}</span><span>${subtitle}</span></div></div></div>`;
+    await page.setContent('<div role="menu">' + row("GPT-6.2 Sol", "GPT-5.6 Sol")
+      + row("GPT-5.6 Sol Preview", "Leaving") + row("GPT-5.6 Sol", "Leaving", 'aria-label="GPT-6 Sol"') + '</div>');
+    const menu = page.getByRole("menu");
+    const option = await chatGptModelOption(menu, { version: "5.6", name: "sol" });
+    expect(await option.count()).toBe(0);
+    await menu.evaluate((node, rows) => node.insertAdjacentHTML("beforeend", rows),
+      row("GPT-5.6 Sol", "Leaving") + '<div role="menuitemradio">GPT-5.6 Sol</div>');
+    expect(await option.count()).toBe(2);
   } finally { await browser.close(); }
 }, 30_000);
