@@ -7,11 +7,11 @@ exists to run Codex Web GPT beside a separate local model bridge
 until upstream has them. It is not a release channel. Install upstream from
 upstream.
 
-Last updated 27 November 2026.
+Last updated 3 December 2026.
 
 ## Where the current work is
 
-**`main` is the source of the build installed locally**: upstream `v6.2.0`
+**`main` is the source of the build installed locally**: upstream `v6.2.1`
 plus the local patch set below. Work happens on `main`.
 
 Installed builds are tagged `local-build/<version>-r<n>`. A tag names the exact
@@ -21,7 +21,8 @@ which, with the hashes and the rollback bundle of each build.
 
 | Branch | Based on | Status | What it holds |
 | --- | --- | --- | --- |
-| `main` | upstream `v6.2.0` | **Current** | The installed build's source, this file and the fork banner in the README. |
+| `main` | upstream `v6.2.1` | **Current** | The installed build's source, this file and the fork banner in the README. |
+| `codex/local-provider-6.2.1` | upstream `v6.2.1` | Integrated into `main` on 3 Dec 2026 | The 6.2.1 build with local bridge compatibility. |
 | `codex/local-provider-6.2.0` | upstream `v6.2.0` | Integrated into `main` on 27 Nov 2026 | The 6.2.0 build with local bridge compatibility. |
 | `codex/local-provider-6.1.19` | upstream `v6.1.19` | Merged into `main` on 21 Nov 2026 | The 6.1.19 port and its fixes up to the merge. |
 | `codex/local-provider-6.1.18` | upstream `v6.1.18` | Superseded | Local provider coexistence, calendar preamble, passkey storage bounds (upstream since 6.1.19). |

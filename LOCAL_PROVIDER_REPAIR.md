@@ -1,5 +1,43 @@
 # Codex Web GPT local provider builds
 
+## 6.2.1-r1 installed on 3 December 2026
+
+The macOS ARM64 launcher is based on upstream `v6.2.1` (`7e18e52`).
+The upstream picker now handles translated retirement notices and a keyboard
+fallback when a popover intercepts the click. This replaces the fork's 6.2.0
+retirement-notice selector. The build retains the external provider support,
+reviewed update policy, and native rollout verification.
+
+The signed app launched its matching 6.2.1 managed runtime. Route status
+reported active, the primary bridge stayed healthy, and the protected provider
+settings passed comparison. Model discovery refreshed the external catalogue
+during activation. A subsequent authenticated inventory request and discovery
+run confirmed 13 Web models on the new runtime. The isolated package smoke
+verified runtime startup and timed out on exit. The activation script also
+timed out attempting a guarded quit of 6.2.1 after detecting the discovery
+rewrite. The runtime resumed and passed a fresh live route and inventory check.
+
+Both type checks and the packaged updater policy check passed. The launcher
+suite passed 501 tests with one skip. The runtime suite without browser fixtures
+passed 1,206 tests with 120 skips. Targeted browser checks passed for the
+translated picker and keyboard fallback. Several upload fixtures exceeded their
+10-second budgets during browser shutdown. Three representative cases passed
+when rerun with longer test deadlines.
+
+Live Codex turns on GPT-6.2 Sol Instant and Medium returned the exact
+requested markers through `local_model_bridge`. The first Medium attempt
+encountered Chromium's `ERR_NETWORK_CHANGED` after submission. The retry
+completed and all diagnostic threads were archived.
+
+- Installed ASAR SHA-256:
+  `963b45254b1dd61163257432a0c9287af505d34cf7e019a2f4129d9354928011`
+- Managed runtime CLI SHA-256:
+  `0581164a9c7f1d9b201a46cb7a84537aee50554edbe80836d49fbb19a2a49052`
+- Rollback bundle:
+  `~/.codex/backups/web-coexistence-6.2.1-r1-20261203T154227Z/Codex Web GPT.app`
+
+---
+
 ## 6.2.0-r1 installed on 27 November 2026
 
 The macOS ARM64 build at `/Applications/Codex Web GPT.app` is based on
